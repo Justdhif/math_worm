@@ -1,7 +1,7 @@
 {
   MathWorm.pas
   Program utama game edukasi matematika Math Worm.
-  Mengontrol inisialisasi SDL3 (video & audio), jendela, siklus utama
+  Mengontrol inisialisasi SDL3 (video), jendela, siklus utama
   permainan (event loop, update status, rendering), dan terminasi.
 }
 program MathWorm;
@@ -9,7 +9,6 @@ program MathWorm;
 uses
   SDL3,
   UTypes,
-  UAudio,
   UGameLogic,
   UGameRenderer;
 
@@ -24,7 +23,7 @@ var
 begin
   Randomize;
 
-  if not SDL_Init(SDL_INIT_VIDEO or SDL_INIT_AUDIO) then
+  if not SDL_Init(SDL_INIT_VIDEO) then
   begin
     WriteLn('Error: Gagal inisialisasi SDL3 (', SDL_GetError, ').');
     Halt(1);
@@ -57,7 +56,6 @@ begin
 
   SDL_SetRenderLogicalPresentation(renderer, LOGICAL_WIDTH, LOGICAL_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX);
 
-  InitAudio;
   InitGame(game);
 
   running := True;
@@ -73,9 +71,6 @@ begin
 
       if event.type_ = SDL_EVENT_KEY_DOWN then
       begin
-        if event.key.key = SDLK_b then
-          ToggleBGM;
-
         case game.state of
           STATE_MENU:
           begin
@@ -135,12 +130,10 @@ begin
       UpdateGameStep(game);
     end;
 
-    UpdateAudio;
     RenderGame(renderer, game);
     SDL_Delay(1);
   end;
 
-  CloseAudio;
   SDL_DestroyRenderer(renderer);
   SDL_DestroyWindow(window);
   SDL_Quit;

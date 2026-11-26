@@ -31,6 +31,8 @@ Desktop.ini
 $RECYCLE.BIN/
 .DS_Store
 
-# 5. Pengecualian Khusus (Whitelist)
+# 5. Pengecualian Khusus & File Lokal
+AGENTS.md
+
 # Pastikan SDL3.dll tetap di-commit agar siapa pun yang clone bisa langsung menjalankan game
 !SDL3.dll
