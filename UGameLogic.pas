@@ -20,7 +20,6 @@ type
 
 procedure InitGame(var g: TGame);
 procedure StartNewGame(var g: TGame);
-procedure TogglePause(var g: TGame);
 procedure SpawnFoods(var g: TGame);
 procedure ChangeDirection(var g: TGame; newDX, newDY: Integer);
 procedure UpdateGameStep(var g: TGame);
@@ -129,15 +128,6 @@ begin
   g.gameOverReason := '';
   g.feedback.timer := 0;
   g.feedback.text := '';
-end;
-
-// Jeda atau lanjutkan permainan (pause toggle)
-procedure TogglePause(var g: TGame);
-begin
-  if g.state = STATE_PLAYING then
-    g.state := STATE_PAUSED
-  else if g.state = STATE_PAUSED then
-    g.state := STATE_PLAYING;
 end;
 
 // Validasi input arah (mencegah berbalik 180 derajat langsung)

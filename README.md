@@ -16,7 +16,7 @@
 
 ### 🎯 Aturan Permainan:
 * **Soal Matematika**: Ditampilkan di header atas dengan 4 macam operasi aritmatika (Penjumlahan `+`, Pengurangan `-`, Perkalian `X`, Pembagian `:`).
-* **Makanan Berserakan**: Terdapat **3 hingga 4 pilihan jawaban** makanan berbentuk kotak angka di dalam arena. Salah satunya adalah **jawaban benar**, sedangkan sisanya adalah **jawaban pengecoh unik** yang mendekati nilai asli.
+* **Makanan Berserakan**: Terdapat **tepat 3 pilihan jawaban** berbentuk kotak angka di arena. Salah satunya adalah **jawaban benar**, sedangkan sisanya adalah **jawaban pengecoh unik** yang mendekati nilai asli. Posisi setiap pilihan diacak.
 * **Memakan Jawaban BENAR**:
   * Skor bertambah **+10**.
   * Badan cacing bertambah panjang **+1 ruas**.
@@ -25,15 +25,12 @@
   * Nyawa cacing berkurang **1** (dari modal awal 3 nyawa).
   * Muncul peringatan merah `SALAH! -1 NYAWA` dan soal diacak ulang.
 * **Layar Menu Utama (Start Menu)**:
-  * Menampilkan judul game retro, penjelasan cara bermain, panduan kontrol tombol, dan tombol mulai.
-* **Sistem Pause (Jeda Permainan)**:
-  * Tekan tombol **P** atau **ESC** saat bermain untuk menjeda waktu dan pergerakan ular.
-  * Tampil kartu pop-up jeda dengan opsi melanjutkan atau kembali ke menu utama.
+  * Menampilkan judul, petunjuk bermain, serta instruksi keyboard untuk mulai dan keluar.
 * **Kondisi Kalah (Game Over)**:
   1. **Nyawa Habis (0)**: Pemain salah menjawab soal sebanyak 3 kali.
   2. **Menabrak Badan Sendiri (*Self-Collision*)**: Kepala cacing berbelok dan menabrak salah satu bagian ruas badannya sendiri.
 * **Layar Game Over**:
-  * Muncul pop-up dialog yang menampilkan alasan kalah secara dinamis, skor akhir, dan panjang cacing yang diraih, serta tombol interaksi untuk mengulang permainan atau kembali ke menu utama.
+  * Menampilkan alasan kalah, skor, panjang cacing, dan instruksi keyboard untuk mengulang, kembali ke menu, atau keluar.
 
 ---
 
@@ -47,8 +44,12 @@ math_worm/
 ├── UTypes.pas            # Data/Struct : Tipe data record (TWorm, TGame, TPoint) & konstanta
 ├── UMathEngine.pas       # Model (Math): Generator 4 operasi hitung & pilihan angka unik
 ├── UGameLogic.pas        # Model (Game): Logika ular, wrap-around dinding, tabrakan, skor/nyawa
-├── UGameRenderer.pas     # View (Render): Penggambaran header, arena, grid, ular, & Game Over
-├── UFont.pas             # View (Font)  : Font piksel 3x5 mandiri & ikon hati nyawa
+├── UGameRenderer.pas     # View (Render): Penggambaran header, arena, ular, & Game Over
+├── UFont.pas             # View (Font)  : Font Roboto melalui SDL_ttf & ikon hati
+├── SDL3_ttf.dll          # Runtime SDL_ttf untuk Windows 32-bit
+├── assets/
+│   └── Roboto.ttf        # Font Roboto berlisensi SIL Open Font License
+├── licenses/             # Lisensi Roboto dan SDL_ttf
 │
 ├── .gitignore            # Konfigurasi file yang diabaikan oleh Git (*.exe, *.o, *.ppu)
 ├── SDL3.dll              # Dynamic Link Library SDL3 untuk Windows
@@ -65,8 +66,8 @@ math_worm/
 | **`UTypes.pas`** | **Data / Types** | ~70 | Menyimpan konstanta permainan (`LOGICAL_WIDTH/HEIGHT`, `WINDOW_WIDTH/HEIGHT`, `CELL_SIZE`, dsb.), struktur record (`TPoint`, `TWorm`, `TFoodState`, `TFeedback`), dan fungsi `NumberToString`. |
 | **`UMathEngine.pas`** | **Model (Math)** | ~95 | Menghasilkan soal matematika secara acak untuk 4 operasi aritmatika dengan hasil bilangan bulat positif $\le 99$, serta menyusun pilihan angka jawaban yang unik. |
 | **`UGameLogic.pas`** | **Model (Logic)** | ~260 | Mengelola dunia game: penempatan koordinat makanan acak, validasi arah gerakan cacing, mekanisme tembus dinding (*wrap-around*), deteksi tabrak badan sendiri, dan pembaruan skor/nyawa. |
-| **`UGameRenderer.pas`** | **View** | ~490 | Menggambar semua elemen visual: layar menu utama, header, garis grid arena, kotak makanan berwarna emas, ruas badan cacing, animasi arah mata cacing, dialog Pause, hingga pop-up Game Over. |
-| **`UFont.pas`** | **View (Font)** | ~180 | Menggambar huruf (A–Z), angka (0–9), simbol, dan ikon hati nyawa menggunakan matriks piksel retro 3x5 mandiri tanpa ketergantungan library font eksternal. |
+| **`UGameRenderer.pas`** | **View** | ~490 | Menggambar menu sederhana, header, arena polos dengan border, makanan, cacing, dan layar Game Over. |
+| **`UFont.pas`** | **View (Font)** | ~180 | Menggambar teks halus menggunakan Roboto dan SDL_ttf, serta ikon hati nyawa. |
 
 ---
 
@@ -80,10 +81,9 @@ Permainan mendukung tombol panah maupun tombol standar gamer (WASD):
 | **S** atau **Panah Bawah ($\downarrow$)** | Belok ke Bawah |
 | **A** atau **Panah Kiri ($\leftarrow$)** | Belok ke Kiri |
 | **D** atau **Panah Kanan ($\rightarrow$)** | Belok ke Kanan |
-| **P** | Jeda / Lanjutkan Permainan (*Pause / Resume*) |
-| **ENTER** | Mulai Main dari Menu / Mulai Ulang saat Game Over / Lanjut dari Pause |
-| **M** | Kembali ke Menu Utama (dari layar Pause atau Game Over) |
-| **ESC** | Jeda Permainan / Kembali ke Menu / Keluar dari Game |
+| **ENTER** | Mulai permainan / Main lagi saat Game Over |
+| **M** | Kembali ke Menu Utama dari Game Over |
+| **ESC** | Keluar dari game |
 
 ---
 
@@ -157,7 +157,7 @@ begin
     if event.type_ = SDL_EVENT_KEY_DOWN then
     begin
       case event.key.key of
-        SDLK_ESCAPE: TogglePause(game);
+        SDLK_ESCAPE: running := False;
         SDLK_UP, SDLK_w: ChangeDirection(game, 0, -CELL_SIZE);
         { ... tombol lainnya ... }
       end;
@@ -217,7 +217,7 @@ SDL_Quit;
 ### Persyaratan Sistem:
 * **Sistem Operasi**: Windows 7 / 8 / 10 / 11
 * **Compiler**: Free Pascal Compiler (`fpc`) versi 3.0+
-* **File Pendukung**: `SDL3.dll` (sudah disediakan di repositori)
+* **File Pendukung**: `SDL3.dll`, `SDL3_ttf.dll`, dan font `assets/Roboto.ttf` (disediakan di repositori)
 
 ### Langkah Kloning & Kompilasi:
 

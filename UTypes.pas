@@ -22,14 +22,13 @@ const
   START_LENGTH    = 3;
 
   // Gameplay
-  MAX_FOODS       = 4;
+  MAX_FOODS       = 3;
   MAX_LIVES       = 3;
 
   // State permainan
   STATE_MENU      = 0;
   STATE_PLAYING   = 1;
-  STATE_PAUSED    = 2;
-  STATE_GAMEOVER  = 3;
+  STATE_GAMEOVER  = 2;
 
 type
   // Koordinat 2D pada grid

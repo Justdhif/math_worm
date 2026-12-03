@@ -64,8 +64,8 @@ begin
     end;
   end;
 
-  // Acak jumlah pilihan di arena (3 atau 4)
-  q.numChoices := 3 + Random(2);
+  // Selalu tampilkan tiga pilihan jawaban
+  q.numChoices := MAX_FOODS;
   q.correctChoiceIndex := Random(q.numChoices);
 
   // Buat nilai jawaban benar dan pengecoh yang unik

@@ -5,129 +5,136 @@ interface
 uses
   SDL3;
 
-// Menggambar satu karakter font 3x5
-procedure DrawChar(renderer: PSDL_Renderer; ch: Char; posX, posY, pixelSize: Integer);
-
-// Menghitung lebar string dalam piksel
+function InitFont: Boolean;
+procedure QuitFont;
 function GetTextWidth(const txt: String; pixelSize: Integer): Integer;
-
-// Menggambar teks dari posisi kiri
 procedure DrawText(renderer: PSDL_Renderer; const txt: String; posX, posY, pixelSize: Integer);
-
-// Menggambar teks rata tengah horizontal
 procedure DrawTextCentered(renderer: PSDL_Renderer; const txt: String; centerX, posY, pixelSize: Integer);
-
-// Menggambar ikon hati nyawa
 procedure DrawHeart(renderer: PSDL_Renderer; posX, posY, pixelSize: Integer; filled: Boolean);
 
 implementation
 
-procedure DrawChar(renderer: PSDL_Renderer; ch: Char; posX, posY, pixelSize: Integer);
+uses
+  SDL3_ttf, SysUtils;
+
 var
-  r, c: Integer;
-  pixelRect: TSDL_FRect;
-  rowVal: Byte;
-  rows: array[0..4] of Byte;
+  gameFont: PTTF_Font;
+
+procedure FontError(const operation: String);
 begin
-  ch := UpCase(ch);
+  WriteLn('Error: ', operation, ' (', SDL_GetError, ').');
+  Halt(1);
+end;
 
-  // Bitmap font matriks 3x5 per baris bit (bit 2..0)
-  case ch of
-    '0': begin rows[0]:=7; rows[1]:=5; rows[2]:=5; rows[3]:=5; rows[4]:=7; end;
-    '1': begin rows[0]:=2; rows[1]:=6; rows[2]:=2; rows[3]:=2; rows[4]:=7; end;
-    '2': begin rows[0]:=7; rows[1]:=1; rows[2]:=7; rows[3]:=4; rows[4]:=7; end;
-    '3': begin rows[0]:=7; rows[1]:=1; rows[2]:=7; rows[3]:=1; rows[4]:=7; end;
-    '4': begin rows[0]:=5; rows[1]:=5; rows[2]:=7; rows[3]:=1; rows[4]:=1; end;
-    '5': begin rows[0]:=7; rows[1]:=4; rows[2]:=7; rows[3]:=1; rows[4]:=7; end;
-    '6': begin rows[0]:=7; rows[1]:=4; rows[2]:=7; rows[3]:=5; rows[4]:=7; end;
-    '7': begin rows[0]:=7; rows[1]:=1; rows[2]:=1; rows[3]:=1; rows[4]:=1; end;
-    '8': begin rows[0]:=7; rows[1]:=5; rows[2]:=7; rows[3]:=5; rows[4]:=7; end;
-    '9': begin rows[0]:=7; rows[1]:=5; rows[2]:=7; rows[3]:=1; rows[4]:=7; end;
+procedure SetFontSize(pixelSize: Integer);
+begin
+  if gameFont = nil then
+    FontError('Font belum diinisialisasi');
+  if pixelSize <= 0 then
+    FontError('Ukuran teks tidak valid');
+  if not TTF_SetFontSize(gameFont, pixelSize * 5) then
+    FontError('Gagal mengatur ukuran font');
+end;
 
-    '+': begin rows[0]:=0; rows[1]:=2; rows[2]:=7; rows[3]:=2; rows[4]:=0; end;
-    '-': begin rows[0]:=0; rows[1]:=0; rows[2]:=7; rows[3]:=0; rows[4]:=0; end;
-    '*', 'X': begin rows[0]:=5; rows[1]:=5; rows[2]:=2; rows[3]:=5; rows[4]:=5; end;
-    '/': begin rows[0]:=1; rows[1]:=1; rows[2]:=2; rows[3]:=4; rows[4]:=4; end;
-    ':': begin rows[0]:=0; rows[1]:=2; rows[2]:=0; rows[3]:=2; rows[4]:=0; end;
-    '=': begin rows[0]:=0; rows[1]:=7; rows[2]:=0; rows[3]:=7; rows[4]:=0; end;
-    '?': begin rows[0]:=7; rows[1]:=1; rows[2]:=3; rows[3]:=0; rows[4]:=2; end;
-    '!': begin rows[0]:=2; rows[1]:=2; rows[2]:=2; rows[3]:=0; rows[4]:=2; end;
-    '.': begin rows[0]:=0; rows[1]:=0; rows[2]:=0; rows[3]:=0; rows[4]:=2; end;
-    ',': begin rows[0]:=0; rows[1]:=0; rows[2]:=0; rows[3]:=2; rows[4]:=4; end;
+function InitFont: Boolean;
+var
+  basePath: PAnsiChar;
+  fontPath: AnsiString;
+begin
+  gameFont := nil;
+  if not TTF_Init then
+    Exit(False);
 
-    'A': begin rows[0]:=2; rows[1]:=5; rows[2]:=7; rows[3]:=5; rows[4]:=5; end;
-    'B': begin rows[0]:=6; rows[1]:=5; rows[2]:=6; rows[3]:=5; rows[4]:=6; end;
-    'C': begin rows[0]:=7; rows[1]:=4; rows[2]:=4; rows[3]:=4; rows[4]:=7; end;
-    'D': begin rows[0]:=6; rows[1]:=5; rows[2]:=5; rows[3]:=5; rows[4]:=6; end;
-    'E': begin rows[0]:=7; rows[1]:=4; rows[2]:=7; rows[3]:=4; rows[4]:=7; end;
-    'F': begin rows[0]:=7; rows[1]:=4; rows[2]:=7; rows[3]:=4; rows[4]:=4; end;
-    'G': begin rows[0]:=7; rows[1]:=4; rows[2]:=5; rows[3]:=5; rows[4]:=7; end;
-    'H': begin rows[0]:=5; rows[1]:=5; rows[2]:=7; rows[3]:=5; rows[4]:=5; end;
-    'I': begin rows[0]:=7; rows[1]:=2; rows[2]:=2; rows[3]:=2; rows[4]:=7; end;
-    'J': begin rows[0]:=1; rows[1]:=1; rows[2]:=1; rows[3]:=5; rows[4]:=2; end;
-    'K': begin rows[0]:=5; rows[1]:=5; rows[2]:=6; rows[3]:=5; rows[4]:=5; end;
-    'L': begin rows[0]:=4; rows[1]:=4; rows[2]:=4; rows[3]:=4; rows[4]:=7; end;
-    'M': begin rows[0]:=5; rows[1]:=7; rows[2]:=5; rows[3]:=5; rows[4]:=5; end;
-    'N': begin rows[0]:=5; rows[1]:=7; rows[2]:=7; rows[3]:=5; rows[4]:=5; end;
-    'O': begin rows[0]:=7; rows[1]:=5; rows[2]:=5; rows[3]:=5; rows[4]:=7; end;
-    'P': begin rows[0]:=7; rows[1]:=5; rows[2]:=7; rows[3]:=4; rows[4]:=4; end;
-    'Q': begin rows[0]:=7; rows[1]:=5; rows[2]:=5; rows[3]:=6; rows[4]:=3; end;
-    'R': begin rows[0]:=6; rows[1]:=5; rows[2]:=6; rows[3]:=5; rows[4]:=5; end;
-    'S': begin rows[0]:=7; rows[1]:=4; rows[2]:=7; rows[3]:=1; rows[4]:=7; end;
-    'T': begin rows[0]:=7; rows[1]:=2; rows[2]:=2; rows[3]:=2; rows[4]:=2; end;
-    'U': begin rows[0]:=5; rows[1]:=5; rows[2]:=5; rows[3]:=5; rows[4]:=7; end;
-    'V': begin rows[0]:=5; rows[1]:=5; rows[2]:=5; rows[3]:=5; rows[4]:=2; end;
-    'W': begin rows[0]:=5; rows[1]:=5; rows[2]:=5; rows[3]:=7; rows[4]:=5; end;
-    'Y': begin rows[0]:=5; rows[1]:=5; rows[2]:=2; rows[3]:=2; rows[4]:=2; end;
-    'Z': begin rows[0]:=7; rows[1]:=1; rows[2]:=2; rows[3]:=4; rows[4]:=7; end;
-    else
-      begin rows[0]:=0; rows[1]:=0; rows[2]:=0; rows[3]:=0; rows[4]:=0; end;
+  basePath := SDL_GetBasePath;
+  if basePath = nil then
+  begin
+    TTF_Quit;
+    Exit(False);
   end;
 
-  // Render kotak piksel yang aktif
-  for r := 0 to 4 do
+  fontPath := IncludeTrailingPathDelimiter(String(basePath)) +
+    'assets' + PathDelim + 'Roboto.ttf';
+  SDL_free(basePath);
+
+  gameFont := TTF_OpenFont(PAnsiChar(fontPath), 16);
+  if gameFont = nil then
+    TTF_Quit;
+  InitFont := gameFont <> nil;
+end;
+
+procedure QuitFont;
+begin
+  if gameFont <> nil then
   begin
-    rowVal := rows[r];
-    for c := 0 to 2 do
-    begin
-      if (rowVal and (1 shl (2 - c))) <> 0 then
-      begin
-        pixelRect.x := posX + c * pixelSize;
-        pixelRect.y := posY + r * pixelSize;
-        pixelRect.w := pixelSize;
-        pixelRect.h := pixelSize;
-        SDL_RenderFillRect(renderer, @pixelRect);
-      end;
-    end;
+    TTF_CloseFont(gameFont);
+    gameFont := nil;
+    TTF_Quit;
   end;
 end;
 
 function GetTextWidth(const txt: String; pixelSize: Integer): Integer;
+var
+  textBytes: AnsiString;
+  textWidth, textHeight: Integer;
 begin
   if Length(txt) = 0 then
-    GetTextWidth := 0
-  else
-    GetTextWidth := Length(txt) * (4 * pixelSize) - pixelSize;
+    Exit(0);
+
+  SetFontSize(pixelSize);
+  textBytes := AnsiString(txt);
+  if not TTF_GetStringSize(gameFont, PAnsiChar(textBytes), Length(textBytes),
+    @textWidth, @textHeight) then
+    FontError('Gagal menghitung lebar teks');
+  GetTextWidth := textWidth;
 end;
 
 procedure DrawText(renderer: PSDL_Renderer; const txt: String; posX, posY, pixelSize: Integer);
 var
-  idx, curX: Integer;
+  textBytes: AnsiString;
+  textWidth, textHeight: Integer;
+  color: TSDL_Color;
+  surface: PSDL_Surface;
+  texture: PSDL_Texture;
+  destination: TSDL_FRect;
 begin
-  curX := posX;
-  for idx := 1 to Length(txt) do
+  if Length(txt) = 0 then
+    Exit;
+
+  SetFontSize(pixelSize);
+  textBytes := AnsiString(txt);
+  if not TTF_GetStringSize(gameFont, PAnsiChar(textBytes), Length(textBytes),
+    @textWidth, @textHeight) then
+    FontError('Gagal menghitung ukuran teks');
+  if not SDL_GetRenderDrawColor(renderer, @color.r, @color.g, @color.b, @color.a) then
+    FontError('Gagal membaca warna teks');
+
+  surface := TTF_RenderText_Blended(gameFont, PAnsiChar(textBytes), Length(textBytes), color);
+  if surface = nil then
+    FontError('Gagal merender teks');
+
+  texture := SDL_CreateTextureFromSurface(renderer, surface);
+  SDL_DestroySurface(surface);
+  if texture = nil then
+    FontError('Gagal membuat tekstur teks');
+
+  destination.x := posX;
+  destination.y := posY;
+  destination.w := textWidth;
+  destination.h := textHeight;
+  if not SDL_RenderTexture(renderer, texture, nil, @destination) then
   begin
-    DrawChar(renderer, txt[idx], curX, posY, pixelSize);
-    curX := curX + (4 * pixelSize);
+    SDL_DestroyTexture(texture);
+    FontError('Gagal menggambar teks');
   end;
+  SDL_DestroyTexture(texture);
 end;
 
 procedure DrawTextCentered(renderer: PSDL_Renderer; const txt: String; centerX, posY, pixelSize: Integer);
 var
-  w: Integer;
+  width: Integer;
 begin
-  w := GetTextWidth(txt, pixelSize);
-  DrawText(renderer, txt, centerX - (w div 2), posY, pixelSize);
+  width := GetTextWidth(txt, pixelSize);
+  DrawText(renderer, txt, centerX - (width div 2), posY, pixelSize);
 end;
 
 procedure DrawHeart(renderer: PSDL_Renderer; posX, posY, pixelSize: Integer; filled: Boolean);
@@ -139,7 +146,6 @@ var
 begin
   if filled then
   begin
-    // Pola hati menyala (merah)
     rows[0] := 10;
     rows[1] := 31;
     rows[2] := 31;
@@ -149,7 +155,6 @@ begin
   end
   else
   begin
-    // Pola hati kosong (abu-abu)
     rows[0] := 10;
     rows[1] := 21;
     rows[2] := 17;

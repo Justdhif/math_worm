@@ -49,11 +49,8 @@ begin
   end;
 end;
 
-// Menggambar batas arena dan garis grid
-procedure DrawArenaAndGrid(renderer: PSDL_Renderer; const g: TGame);
-var
-  col, row: Integer;
-  gridRect: TSDL_FRect;
+// Menggambar area permainan dan batas arena
+procedure DrawArena(renderer: PSDL_Renderer; const g: TGame);
 begin
   // Background arena
   SDL_SetRenderDrawColor(renderer, 28, 36, 48, 255);
@@ -62,26 +59,6 @@ begin
   // Garis tepi arena
   SDL_SetRenderDrawColor(renderer, 55, 68, 88, 255);
   SDL_RenderRect(renderer, @g.area);
-
-  // Garis grid vertikal & horizontal
-  SDL_SetRenderDrawColor(renderer, 35, 44, 56, 255);
-  for col := 0 to (Trunc(g.area.w) div CELL_SIZE) do
-  begin
-    gridRect.x := g.area.x + col * CELL_SIZE;
-    gridRect.y := g.area.y;
-    gridRect.w := 1;
-    gridRect.h := g.area.h;
-    SDL_RenderFillRect(renderer, @gridRect);
-  end;
-
-  for row := 0 to (Trunc(g.area.h) div CELL_SIZE) do
-  begin
-    gridRect.x := g.area.x;
-    gridRect.y := g.area.y + row * CELL_SIZE;
-    gridRect.w := g.area.w;
-    gridRect.h := 1;
-    SDL_RenderFillRect(renderer, @gridRect);
-  end;
 end;
 
 // Menggambar makanan dengan angka di dalamnya
@@ -128,13 +105,14 @@ var
   eye1, eye2: TSDL_FRect;
   headX, headY: Integer;
 begin
+  wormRect.w := CELL_SIZE;
+  wormRect.h := CELL_SIZE;
+
   // Ruas badan
   for j := g.worm.length - 1 downto 1 do
   begin
-    wormRect.x := g.worm.segments[j].x + 1;
-    wormRect.y := g.worm.segments[j].y + 1;
-    wormRect.w := CELL_SIZE - 2;
-    wormRect.h := CELL_SIZE - 2;
+    wormRect.x := g.worm.segments[j].x;
+    wormRect.y := g.worm.segments[j].y;
 
     SDL_SetRenderDrawColor(renderer, 46, 204, 113, 255);
     SDL_RenderFillRect(renderer, @wormRect);
@@ -144,10 +122,8 @@ begin
   headX := g.worm.segments[0].x;
   headY := g.worm.segments[0].y;
 
-  wormRect.x := headX + 1;
-  wormRect.y := headY + 1;
-  wormRect.w := CELL_SIZE - 2;
-  wormRect.h := CELL_SIZE - 2;
+  wormRect.x := headX;
+  wormRect.y := headY;
 
   if g.state = STATE_GAMEOVER then
     SDL_SetRenderDrawColor(renderer, 235, 75, 85, 255)
@@ -161,8 +137,8 @@ begin
   begin
     // Mata silang saat game over
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-    DrawChar(renderer, 'X', headX + 3, headY + 4, 1);
-    DrawChar(renderer, 'X', headX + 13, headY + 4, 1);
+    DrawText(renderer, 'X', headX + 3, headY + 4, 1);
+    DrawText(renderer, 'X', headX + 13, headY + 4, 1);
   end
   else
   begin
@@ -200,268 +176,60 @@ end;
 // Layar Menu Utama (Start Menu)
 procedure DrawMainMenu(renderer: PSDL_Renderer);
 var
-  menuBox, headerRect, innerBorder, infoBox, ctrlBox, btnRect, lineRect: TSDL_FRect;
+  i: Integer;
+  instructions: array[0..3] of String;
 begin
-  // Background jendela
   SDL_SetRenderDrawColor(renderer, 15, 20, 30, 255);
   SDL_RenderClear(renderer);
 
-  // Kotak utama menu
-  menuBox.x := 80;
-  menuBox.y := 35;
-  menuBox.w := 640;
-  menuBox.h := 530;
-
-  SDL_SetRenderDrawColor(renderer, 22, 28, 42, 255);
-  SDL_RenderFillRect(renderer, @menuBox);
-
-  // Garis border menu
   SDL_SetRenderDrawColor(renderer, 80, 245, 140, 255);
-  SDL_RenderRect(renderer, @menuBox);
-  innerBorder.x := menuBox.x + 3;
-  innerBorder.y := menuBox.y + 3;
-  innerBorder.w := menuBox.w - 6;
-  innerBorder.h := menuBox.h - 6;
-  SDL_SetRenderDrawColor(renderer, 45, 60, 85, 255);
-  SDL_RenderRect(renderer, @innerBorder);
-
-  // Pita aksen atas
-  headerRect.x := menuBox.x + 4;
-  headerRect.y := menuBox.y + 4;
-  headerRect.w := menuBox.w - 8;
-  headerRect.h := 8;
-  SDL_SetRenderDrawColor(renderer, 80, 245, 140, 255);
-  SDL_RenderFillRect(renderer, @headerRect);
-
-  // Judul Utama Game
-  SDL_SetRenderDrawColor(renderer, 80, 245, 140, 255);
-  DrawTextCentered(renderer, 'MATH WORM', 400, 65, 7);
-
-  // Subjudul
+  DrawTextCentered(renderer, 'MATH WORM', 400, 85, 6);
   SDL_SetRenderDrawColor(renderer, 255, 215, 0, 255);
-  DrawTextCentered(renderer, 'GAME EDUKASI MATEMATIKA INTERAKTIF', 400, 130, 2);
+  DrawTextCentered(renderer, 'GAME EDUKASI MATEMATIKA', 400, 140, 2);
 
-  // Garis pembatas
-  lineRect.x := 120;
-  lineRect.y := 155;
-  lineRect.w := 560;
-  lineRect.h := 2;
-  SDL_SetRenderDrawColor(renderer, 45, 58, 80, 255);
-  SDL_RenderFillRect(renderer, @lineRect);
-
-  // Kotak Panduan Bermain
-  infoBox.x := 120;
-  infoBox.y := 175;
-  infoBox.w := 560;
-  infoBox.h := 130;
-  SDL_SetRenderDrawColor(renderer, 16, 20, 32, 255);
-  SDL_RenderFillRect(renderer, @infoBox);
-  SDL_SetRenderDrawColor(renderer, 45, 55, 75, 255);
-  SDL_RenderRect(renderer, @infoBox);
-
+  instructions[0] := '1. JAWAB SOAL MATEMATIKA DI BAGIAN ATAS';
+  instructions[1] := '2. MAKAN JAWABAN YANG BENAR UNTUK +10 SKOR';
+  instructions[2] := '3. JAWABAN SALAH MENGURANGI 1 NYAWA';
+  instructions[3] := '4. HINDARI MENABRAK BADAN SENDIRI';
   SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-  DrawText(renderer, 'CARA BERMAIN:', 140, 190, 2);
+  DrawText(renderer, 'CARA BERMAIN', 160, 195, 2);
+  for i := 0 to High(instructions) do
+    DrawText(renderer, instructions[i], 180, 225 + i * 28, 2);
 
   SDL_SetRenderDrawColor(renderer, 80, 225, 255, 255);
-  DrawText(renderer, '1. LIHAT SOAL (+, -, X, :) DI HEADER ATAS', 140, 215, 2);
-
-  SDL_SetRenderDrawColor(renderer, 120, 255, 170, 255);
-  DrawText(renderer, '2. MAKAN ANGKA JAWABAN YANG BENAR (+10 SKOR)', 140, 240, 2);
-
-  SDL_SetRenderDrawColor(renderer, 255, 185, 65, 255);
-  DrawText(renderer, '3. HINDARI JAWABAN SALAH (MODAL 3 NYAWA)', 140, 265, 2);
-
-  SDL_SetRenderDrawColor(renderer, 255, 95, 95, 255);
-  DrawText(renderer, '4. JANGAN SAMPAI MENABRAK BADAN SENDIRI!', 140, 290, 2);
-
-  // Kotak Petunjuk Kontrol
-  ctrlBox.x := 120;
-  ctrlBox.y := 320;
-  ctrlBox.w := 560;
-  ctrlBox.h := 80;
-  SDL_SetRenderDrawColor(renderer, 16, 20, 32, 255);
-  SDL_RenderFillRect(renderer, @ctrlBox);
-  SDL_SetRenderDrawColor(renderer, 45, 55, 75, 255);
-  SDL_RenderRect(renderer, @ctrlBox);
-
-  SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-  DrawText(renderer, 'KONTROL:', 140, 335, 2);
-
+  DrawText(renderer, 'KONTROL', 160, 365, 2);
   SDL_SetRenderDrawColor(renderer, 180, 195, 215, 255);
-  DrawText(renderer, 'WASD / TOMBOL PANAH : MENGARAHKAN ULAR', 140, 358, 2);
-  DrawText(renderer, 'P : JEDA (PAUSE)    |  ESC : KELUAR', 140, 380, 2);
-
-  // Tombol Mulai
-  btnRect.x := 200;
-  btnRect.y := 420;
-  btnRect.w := 400;
-  btnRect.h := 46;
-  SDL_SetRenderDrawColor(renderer, 25, 75, 50, 255);
-  SDL_RenderFillRect(renderer, @btnRect);
-  SDL_SetRenderDrawColor(renderer, 80, 245, 140, 255);
-  SDL_RenderRect(renderer, @btnRect);
+  DrawText(renderer, 'WASD / TOMBOL PANAH : MENGARAHKAN ULAR', 180, 395, 2);
 
   SDL_SetRenderDrawColor(renderer, 120, 255, 180, 255);
-  DrawTextCentered(renderer, 'ENTER: MULAI MAIN', 400, 434, 3);
-
-  // Keterangan keluar
+  DrawTextCentered(renderer, 'ENTER : MULAI', 400, 465, 3);
   SDL_SetRenderDrawColor(renderer, 140, 155, 175, 255);
-  DrawTextCentered(renderer, 'ESC: KELUAR DARI GAME', 400, 490, 2);
-end;
-
-// Pop-up dialog saat game di-Pause (Jeda)
-procedure DrawPauseModal(renderer: PSDL_Renderer; const g: TGame);
-var
-  overlayRect, cardRect, headerRect, innerBorder, btnRect: TSDL_FRect;
-begin
-  // Overlay gelap transparan di arena
-  overlayRect.x := g.area.x;
-  overlayRect.y := g.area.y;
-  overlayRect.w := g.area.w;
-  overlayRect.h := g.area.h;
-
-  SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-  SDL_SetRenderDrawColor(renderer, 10, 14, 22, 215);
-  SDL_RenderFillRect(renderer, @overlayRect);
-
-  // Kotak dialog jeda
-  cardRect.x := 190;
-  cardRect.y := 150;
-  cardRect.w := 420;
-  cardRect.h := 310;
-
-  SDL_SetRenderDrawColor(renderer, 22, 28, 42, 255);
-  SDL_RenderFillRect(renderer, @cardRect);
-
-  headerRect.x := cardRect.x + 4;
-  headerRect.y := cardRect.y + 4;
-  headerRect.w := cardRect.w - 8;
-  headerRect.h := 8;
-  SDL_SetRenderDrawColor(renderer, 80, 225, 255, 255);
-  SDL_RenderFillRect(renderer, @headerRect);
-
-  SDL_SetRenderDrawColor(renderer, 80, 225, 255, 255);
-  SDL_RenderRect(renderer, @cardRect);
-  innerBorder.x := cardRect.x + 3;
-  innerBorder.y := cardRect.y + 3;
-  innerBorder.w := cardRect.w - 6;
-  innerBorder.h := cardRect.h - 6;
-  SDL_SetRenderDrawColor(renderer, 45, 65, 85, 255);
-  SDL_RenderRect(renderer, @innerBorder);
-
-  // Judul
-  SDL_SetRenderDrawColor(renderer, 80, 225, 255, 255);
-  DrawTextCentered(renderer, 'PAUSED', 400, 180, 6);
-
-  SDL_SetRenderDrawColor(renderer, 255, 215, 0, 255);
-  DrawTextCentered(renderer, 'PERMAINAN SEDANG DIJEDA', 400, 245, 2);
-
-  // Info status saat ini
-  SDL_SetRenderDrawColor(renderer, 180, 195, 215, 255);
-  DrawTextCentered(renderer, 'SKOR SAAT INI: ' + NumberToString(g.score), 400, 285, 2);
-
-  // Tombol lanjut
-  btnRect.x := 230;
-  btnRect.y := 325;
-  btnRect.w := 340;
-  btnRect.h := 38;
-  SDL_SetRenderDrawColor(renderer, 25, 60, 75, 255);
-  SDL_RenderFillRect(renderer, @btnRect);
-  SDL_SetRenderDrawColor(renderer, 80, 225, 255, 255);
-  SDL_RenderRect(renderer, @btnRect);
-
-  SDL_SetRenderDrawColor(renderer, 130, 235, 255, 255);
-  DrawTextCentered(renderer, 'ENTER: LANJUT MAIN', 400, 335, 2);
-
-  SDL_SetRenderDrawColor(renderer, 140, 155, 175, 255);
-  DrawTextCentered(renderer, 'M: MENU UTAMA  |  ESC: KELUAR', 400, 395, 2);
-
-  SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
+  DrawTextCentered(renderer, 'ESC : KELUAR', 400, 505, 2);
 end;
 
 // Dialog pop-up layar Game Over
 procedure DrawGameOverModal(renderer: PSDL_Renderer; const g: TGame);
 var
-  overlayRect, cardRect, headerRect, innerBorder, statBox, btnRect: TSDL_FRect;
+  overlayRect: TSDL_FRect;
 begin
-  // Overlay gelap transparan
-  overlayRect.x := g.area.x;
-  overlayRect.y := g.area.y;
-  overlayRect.w := g.area.w;
-  overlayRect.h := g.area.h;
-
+  overlayRect := g.area;
   SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
   SDL_SetRenderDrawColor(renderer, 10, 14, 22, 220);
   SDL_RenderFillRect(renderer, @overlayRect);
 
-  // Kotak dialog modal
-  cardRect.x := 170;
-  cardRect.y := 125;
-  cardRect.w := 460;
-  cardRect.h := 380;
-
-  SDL_SetRenderDrawColor(renderer, 22, 28, 42, 255);
-  SDL_RenderFillRect(renderer, @cardRect);
-
-  headerRect.x := cardRect.x + 4;
-  headerRect.y := cardRect.y + 4;
-  headerRect.w := cardRect.w - 8;
-  headerRect.h := 8;
-  SDL_SetRenderDrawColor(renderer, 255, 65, 85, 255);
-  SDL_RenderFillRect(renderer, @headerRect);
-
-  SDL_SetRenderDrawColor(renderer, 255, 65, 85, 255);
-  SDL_RenderRect(renderer, @cardRect);
-  innerBorder.x := cardRect.x + 3;
-  innerBorder.y := cardRect.y + 3;
-  innerBorder.w := cardRect.w - 6;
-  innerBorder.h := cardRect.h - 6;
-  SDL_SetRenderDrawColor(renderer, 70, 35, 50, 255);
-  SDL_RenderRect(renderer, @innerBorder);
-
-  // Teks judul & alasan kalah
   SDL_SetRenderDrawColor(renderer, 255, 65, 85, 255);
   DrawTextCentered(renderer, 'GAME OVER', 400, 150, 6);
-
   SDL_SetRenderDrawColor(renderer, 255, 195, 65, 255);
   DrawTextCentered(renderer, g.gameOverReason, 400, 220, 2);
 
-  // Kotak statistik hasil
-  statBox.x := 210;
-  statBox.y := 250;
-  statBox.w := 380;
-  statBox.h := 85;
-  SDL_SetRenderDrawColor(renderer, 14, 18, 28, 255);
-  SDL_RenderFillRect(renderer, @statBox);
-  SDL_SetRenderDrawColor(renderer, 45, 55, 75, 255);
-  SDL_RenderRect(renderer, @statBox);
-
   SDL_SetRenderDrawColor(renderer, 180, 195, 215, 255);
-  DrawText(renderer, 'SKOR AKHIR', 235, 268, 2);
+  DrawTextCentered(renderer, 'SKOR AKHIR: ' + NumberToString(g.score), 400, 280, 2);
   SDL_SetRenderDrawColor(renderer, 255, 215, 50, 255);
-  DrawText(renderer, NumberToString(g.score), 470, 264, 3);
-
-  SDL_SetRenderDrawColor(renderer, 180, 195, 215, 255);
-  DrawText(renderer, 'PANJANG ULAR', 235, 302, 2);
-  SDL_SetRenderDrawColor(renderer, 70, 240, 140, 255);
-  DrawText(renderer, NumberToString(g.worm.length), 470, 298, 3);
-
-  // Tombol aksi
-  btnRect.x := 210;
-  btnRect.y := 355;
-  btnRect.w := 380;
-  btnRect.h := 38;
-  SDL_SetRenderDrawColor(renderer, 25, 70, 48, 255);
-  SDL_RenderFillRect(renderer, @btnRect);
-  SDL_SetRenderDrawColor(renderer, 60, 210, 120, 255);
-  SDL_RenderRect(renderer, @btnRect);
-
+  DrawTextCentered(renderer, 'PANJANG ULAR: ' + NumberToString(g.worm.length), 400, 315, 2);
   SDL_SetRenderDrawColor(renderer, 120, 255, 180, 255);
-  DrawTextCentered(renderer, 'ENTER: MAIN LAGI', 400, 365, 2);
-
+  DrawTextCentered(renderer, 'ENTER : MAIN LAGI', 400, 380, 2);
   SDL_SetRenderDrawColor(renderer, 140, 155, 175, 255);
-  DrawTextCentered(renderer, 'M: MENU UTAMA  |  ESC: KELUAR', 400, 415, 2);
-
+  DrawTextCentered(renderer, 'M : MENU UTAMA    |    ESC : KELUAR', 400, 420, 2);
   SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 end;
 
@@ -480,14 +248,11 @@ begin
   SDL_RenderClear(renderer);
 
   DrawTopBar(renderer, g);
-  DrawArenaAndGrid(renderer, g);
+  DrawArena(renderer, g);
   DrawFoods(renderer, g);
   DrawWorm(renderer, g);
 
-  // Modal dialog pop-up sesuai kondisi
-  if g.state = STATE_PAUSED then
-    DrawPauseModal(renderer, g)
-  else if g.state = STATE_GAMEOVER then
+  if g.state = STATE_GAMEOVER then
     DrawGameOverModal(renderer, g);
 
   SDL_RenderPresent(renderer);

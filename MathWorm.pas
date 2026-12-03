@@ -10,7 +10,8 @@ uses
   SDL3,
   UTypes,
   UGameLogic,
-  UGameRenderer;
+  UGameRenderer,
+  UFont;
 
 var
   window: PSDL_Window;
@@ -56,6 +57,15 @@ begin
 
   SDL_SetRenderLogicalPresentation(renderer, LOGICAL_WIDTH, LOGICAL_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX);
 
+  if not InitFont then
+  begin
+    WriteLn('Error: Gagal menginisialisasi font (', SDL_GetError, ').');
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit;
+    Halt(1);
+  end;
+
   InitGame(game);
 
   running := True;
@@ -85,8 +95,8 @@ begin
           STATE_PLAYING:
           begin
             case event.key.key of
-              SDLK_p, SDLK_ESCAPE:
-                TogglePause(game);
+              SDLK_ESCAPE:
+                running := False;
               SDLK_UP, SDLK_w:
                 ChangeDirection(game, 0, -CELL_SIZE);
               SDLK_DOWN, SDLK_s:
@@ -95,16 +105,6 @@ begin
                 ChangeDirection(game, -CELL_SIZE, 0);
               SDLK_RIGHT, SDLK_d:
                 ChangeDirection(game, CELL_SIZE, 0);
-            end;
-          end;
-
-          STATE_PAUSED:
-          begin
-            case event.key.key of
-              SDLK_p, SDLK_RETURN, SDLK_KP_ENTER:
-                TogglePause(game);
-              SDLK_m, SDLK_ESCAPE:
-                game.state := STATE_MENU;
             end;
           end;
 
@@ -134,6 +134,7 @@ begin
     SDL_Delay(1);
   end;
 
+  QuitFont;
   SDL_DestroyRenderer(renderer);
   SDL_DestroyWindow(window);
   SDL_Quit;
