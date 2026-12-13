@@ -45,11 +45,7 @@ math_worm/
 ├── UMathEngine.pas       # Model (Math): Generator 4 operasi hitung & pilihan angka unik
 ├── UGameLogic.pas        # Model (Game): Logika ular, wrap-around dinding, tabrakan, skor/nyawa
 ├── UGameRenderer.pas     # View (Render): Penggambaran header, arena, ular, & Game Over
-├── UFont.pas             # View (Font)  : Font Roboto melalui SDL_ttf & ikon hati
-├── SDL3_ttf.dll          # Runtime SDL_ttf untuk Windows 32-bit
-├── assets/
-│   └── Roboto.ttf        # Font Roboto berlisensi SIL Open Font License
-├── licenses/             # Lisensi Roboto dan SDL_ttf
+├── UFont.pas             # View (Font)  : Font bitmap 5x7 dan ikon hati
 │
 ├── .gitignore            # Konfigurasi file yang diabaikan oleh Git (*.exe, *.o, *.ppu)
 ├── SDL3.dll              # Dynamic Link Library SDL3 untuk Windows
@@ -67,7 +63,7 @@ math_worm/
 | **`UMathEngine.pas`** | **Model (Math)** | ~95 | Menghasilkan soal matematika secara acak untuk 4 operasi aritmatika dengan hasil bilangan bulat positif $\le 99$, serta menyusun pilihan angka jawaban yang unik. |
 | **`UGameLogic.pas`** | **Model (Logic)** | ~260 | Mengelola dunia game: penempatan koordinat makanan acak, validasi arah gerakan cacing, mekanisme tembus dinding (*wrap-around*), deteksi tabrak badan sendiri, dan pembaruan skor/nyawa. |
 | **`UGameRenderer.pas`** | **View** | ~490 | Menggambar menu sederhana, header, arena polos dengan border, makanan, cacing, dan layar Game Over. |
-| **`UFont.pas`** | **View (Font)** | ~180 | Menggambar teks halus menggunakan Roboto dan SDL_ttf, serta ikon hati nyawa. |
+| **`UFont.pas`** | **View (Font)** | ~160 | Menggambar teks dengan font bitmap 5x7 dan ikon hati menggunakan SDL3. |
 
 ---
 
@@ -217,7 +213,7 @@ SDL_Quit;
 ### Persyaratan Sistem:
 * **Sistem Operasi**: Windows 7 / 8 / 10 / 11
 * **Compiler**: Free Pascal Compiler (`fpc`) versi 3.0+
-* **File Pendukung**: `SDL3.dll`, `SDL3_ttf.dll`, dan font `assets/Roboto.ttf` (disediakan di repositori)
+* **File Pendukung**: `SDL3.dll` (disediakan di repositori)
 
 ### Langkah Kloning & Kompilasi:
 

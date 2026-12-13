@@ -9,19 +9,12 @@ procedure RenderGame(renderer: PSDL_Renderer; var g: TGame);
 
 implementation
 
-// Menggambar header atas (skor, soal matematika, dan nyawa)
+// Menggambar header atas (soal matematika dan nyawa)
 procedure DrawTopBar(renderer: PSDL_Renderer; var g: TGame);
 var
   i, hx: Integer;
   questionStr: String;
 begin
-  // Skor
-  SDL_SetRenderDrawColor(renderer, 180, 190, 205, 255);
-  DrawText(renderer, 'SKOR:', 40, 28, 2);
-
-  SDL_SetRenderDrawColor(renderer, 255, 215, 0, 255);
-  DrawText(renderer, NumberToString(g.score), 40 + GetTextWidth('SKOR: ', 2), 24, 3);
-
   // Soal matematika
   questionStr := 'SOAL: ' + NumberToString(g.question.op1) + ' ' +
                  g.question.opChar + ' ' +
@@ -71,29 +64,26 @@ var
 begin
   for k := 0 to g.question.numChoices - 1 do
   begin
-    if g.foods.active[k] then
-    begin
-      foodRect.x := g.foods.pos[k].x;
-      foodRect.y := g.foods.pos[k].y;
-      foodRect.w := CELL_SIZE;
-      foodRect.h := CELL_SIZE;
+    foodRect.x := g.foods.pos[k].x;
+    foodRect.y := g.foods.pos[k].y;
+    foodRect.w := CELL_SIZE;
+    foodRect.h := CELL_SIZE;
 
-      // Kotak makanan
-      SDL_SetRenderDrawColor(renderer, 245, 166, 35, 255);
-      SDL_RenderFillRect(renderer, @foodRect);
+    // Kotak makanan
+    SDL_SetRenderDrawColor(renderer, 245, 166, 35, 255);
+    SDL_RenderFillRect(renderer, @foodRect);
 
-      SDL_SetRenderDrawColor(renderer, 255, 215, 120, 255);
-      SDL_RenderRect(renderer, @foodRect);
+    SDL_SetRenderDrawColor(renderer, 255, 215, 120, 255);
+    SDL_RenderRect(renderer, @foodRect);
 
-      // Angka di tengah kotak
-      numStr := NumberToString(g.question.choices[k]);
-      tw := GetTextWidth(numStr, 2);
-      tx := g.foods.pos[k].x + (CELL_SIZE - tw) div 2;
-      ty := g.foods.pos[k].y + (CELL_SIZE - 10) div 2;
+    // Angka di tengah kotak
+    numStr := NumberToString(g.question.choices[k]);
+    tw := GetTextWidth(numStr, 2);
+    tx := g.foods.pos[k].x + (CELL_SIZE - tw) div 2;
+    ty := g.foods.pos[k].y + (CELL_SIZE - 10) div 2;
 
-      SDL_SetRenderDrawColor(renderer, 20, 24, 32, 255);
-      DrawText(renderer, numStr, tx, ty, 2);
-    end;
+    SDL_SetRenderDrawColor(renderer, 20, 24, 32, 255);
+    DrawText(renderer, numStr, tx, ty, 2);
   end;
 end;
 
@@ -188,7 +178,7 @@ begin
   DrawTextCentered(renderer, 'GAME EDUKASI MATEMATIKA', 400, 140, 2);
 
   instructions[0] := '1. JAWAB SOAL MATEMATIKA DI BAGIAN ATAS';
-  instructions[1] := '2. MAKAN JAWABAN YANG BENAR UNTUK +10 SKOR';
+  instructions[1] := '2. MAKAN JAWABAN YANG BENAR UNTUK +1 RUAS ULAR';
   instructions[2] := '3. JAWABAN SALAH MENGURANGI 1 NYAWA';
   instructions[3] := '4. HINDARI MENABRAK BADAN SENDIRI';
   SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
@@ -223,9 +213,8 @@ begin
   DrawTextCentered(renderer, g.gameOverReason, 400, 220, 2);
 
   SDL_SetRenderDrawColor(renderer, 180, 195, 215, 255);
-  DrawTextCentered(renderer, 'SKOR AKHIR: ' + NumberToString(g.score), 400, 280, 2);
   SDL_SetRenderDrawColor(renderer, 255, 215, 50, 255);
-  DrawTextCentered(renderer, 'PANJANG ULAR: ' + NumberToString(g.worm.length), 400, 315, 2);
+  DrawTextCentered(renderer, 'PANJANG ULAR: ' + NumberToString(g.worm.length), 400, 280, 2);
   SDL_SetRenderDrawColor(renderer, 120, 255, 180, 255);
   DrawTextCentered(renderer, 'ENTER : MAIN LAGI', 400, 380, 2);
   SDL_SetRenderDrawColor(renderer, 140, 155, 175, 255);

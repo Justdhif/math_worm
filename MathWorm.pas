@@ -51,15 +51,6 @@ begin
 
   SDL_SetRenderLogicalPresentation(renderer, LOGICAL_WIDTH, LOGICAL_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX);
 
-  if not InitFont then
-  begin
-    WriteLn('Error: Gagal menginisialisasi font (', SDL_GetError, ').');
-    SDL_DestroyRenderer(renderer);
-    SDL_DestroyWindow(window);
-    SDL_Quit;
-    Halt(1);
-  end;
-
   InitGame(game);
 
   running := True;
@@ -128,7 +119,6 @@ begin
     SDL_Delay(1);
   end;
 
-  QuitFont;
   SDL_DestroyRenderer(renderer);
   SDL_DestroyWindow(window);
   SDL_Quit;

@@ -28,7 +28,6 @@ begin
 
   for k := 0 to g.question.numChoices - 1 do
   begin
-    g.foods.active[k] := True;
     repeat
       validPosition := True;
       fx := Trunc(g.area.x) + Random(maxCols) * CELL_SIZE;
@@ -90,7 +89,6 @@ begin
   g.worm.nextDX := g.worm.dx;
   g.worm.nextDY := g.worm.dy;
 
-  g.score := 0;
   g.lives := MAX_LIVES;
   g.state := STATE_PLAYING;
   g.gameOverReason := '';
@@ -110,7 +108,6 @@ begin
   g.area.h := 480;
 
   g.state := STATE_MENU;
-  g.score := 0;
   g.lives := MAX_LIVES;
   g.gameOverReason := '';
   g.feedback.timer := 0;
@@ -184,8 +181,7 @@ begin
 
   for k := 0 to g.question.numChoices - 1 do
   begin
-    if g.foods.active[k] and
-       (headX = g.foods.pos[k].x) and
+    if (headX = g.foods.pos[k].x) and
        (headY = g.foods.pos[k].y) then
     begin
       ateFood := True;
@@ -198,15 +194,14 @@ begin
   begin
     if eatenIdx = g.question.correctChoiceIndex then
     begin
-      // Jawaban benar: tambah skor dan panjang
-      Inc(g.score, 10);
+      // Jawaban benar: tambah panjang ular
       if g.worm.length < MAX_WORM_LENGTH then
       begin
         g.worm.segments[g.worm.length] := g.worm.segments[g.worm.length - 1];
         Inc(g.worm.length);
       end;
 
-      g.feedback.text := 'BENAR! +10 SKOR';
+      g.feedback.text := 'BENAR! ULAR BERTAMBAH PANJANG';
       g.feedback.r := 70;
       g.feedback.g := 240;
       g.feedback.b := 120;

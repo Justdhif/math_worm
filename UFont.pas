@@ -3,10 +3,8 @@ unit UFont;
 interface
 
 uses
-  SDL3;
+  SDL3, UTypes;
 
-function InitFont: Boolean;
-procedure QuitFont;
 function GetTextWidth(const txt: String; pixelSize: Integer): Integer;
 procedure DrawText(renderer: PSDL_Renderer; const txt: String; posX, posY, pixelSize: Integer);
 procedure DrawTextCentered(renderer: PSDL_Renderer; const txt: String; centerX, posY, pixelSize: Integer);
@@ -14,119 +12,52 @@ procedure DrawHeart(renderer: PSDL_Renderer; posX, posY, pixelSize: Integer; fil
 
 implementation
 
-uses
-  SDL3_ttf, SysUtils;
-
-var
-  gameFont: PTTF_Font;
-
 procedure FontError(const operation: String);
 begin
   WriteLn('Error: ', operation, ' (', SDL_GetError, ').');
   Halt(1);
 end;
 
-procedure SetFontSize(pixelSize: Integer);
-begin
-  if gameFont = nil then
-    FontError('Font belum diinisialisasi');
-  if pixelSize <= 0 then
-    FontError('Ukuran teks tidak valid');
-  if not TTF_SetFontSize(gameFont, pixelSize * 5) then
-    FontError('Gagal mengatur ukuran font');
-end;
-
-function InitFont: Boolean;
-var
-  basePath: PAnsiChar;
-  fontPath: AnsiString;
-begin
-  gameFont := nil;
-  if not TTF_Init then
-    Exit(False);
-
-  basePath := SDL_GetBasePath;
-  if basePath = nil then
-  begin
-    TTF_Quit;
-    Exit(False);
-  end;
-
-  fontPath := IncludeTrailingPathDelimiter(String(basePath)) +
-    'assets' + PathDelim + 'Roboto.ttf';
-  SDL_free(basePath);
-
-  gameFont := TTF_OpenFont(PAnsiChar(fontPath), 16);
-  if gameFont = nil then
-    TTF_Quit;
-  InitFont := gameFont <> nil;
-end;
-
-procedure QuitFont;
-begin
-  if gameFont <> nil then
-  begin
-    TTF_CloseFont(gameFont);
-    gameFont := nil;
-    TTF_Quit;
-  end;
-end;
-
 function GetTextWidth(const txt: String; pixelSize: Integer): Integer;
-var
-  textBytes: AnsiString;
-  textWidth, textHeight: Integer;
 begin
   if Length(txt) = 0 then
     Exit(0);
-
-  SetFontSize(pixelSize);
-  textBytes := AnsiString(txt);
-  if not TTF_GetStringSize(gameFont, PAnsiChar(textBytes), Length(textBytes),
-    @textWidth, @textHeight) then
-    FontError('Gagal menghitung lebar teks');
-  GetTextWidth := textWidth;
+  if pixelSize <= 0 then
+    FontError('Ukuran teks tidak valid');
+  GetTextWidth := (Length(txt) * 6 - 1) * pixelSize;
 end;
 
 procedure DrawText(renderer: PSDL_Renderer; const txt: String; posX, posY, pixelSize: Integer);
 var
-  textBytes: AnsiString;
-  textWidth, textHeight: Integer;
-  color: TSDL_Color;
-  surface: PSDL_Surface;
-  texture: PSDL_Texture;
-  destination: TSDL_FRect;
+  i, row, column, glyphIndex: Integer;
+  r, g, b, a: Byte;
+  pixelRect: TSDL_FRect;
 begin
   if Length(txt) = 0 then
     Exit;
-
-  SetFontSize(pixelSize);
-  textBytes := AnsiString(txt);
-  if not TTF_GetStringSize(gameFont, PAnsiChar(textBytes), Length(textBytes),
-    @textWidth, @textHeight) then
-    FontError('Gagal menghitung ukuran teks');
-  if not SDL_GetRenderDrawColor(renderer, @color.r, @color.g, @color.b, @color.a) then
+  if pixelSize <= 0 then
+    FontError('Ukuran teks tidak valid');
+  if not SDL_GetRenderDrawColor(renderer, @r, @g, @b, @a) then
     FontError('Gagal membaca warna teks');
 
-  surface := TTF_RenderText_Blended(gameFont, PAnsiChar(textBytes), Length(textBytes), color);
-  if surface = nil then
-    FontError('Gagal merender teks');
-
-  texture := SDL_CreateTextureFromSurface(renderer, surface);
-  SDL_DestroySurface(surface);
-  if texture = nil then
-    FontError('Gagal membuat tekstur teks');
-
-  destination.x := posX;
-  destination.y := posY;
-  destination.w := textWidth;
-  destination.h := textHeight;
-  if not SDL_RenderTexture(renderer, texture, nil, @destination) then
+  for i := 1 to Length(txt) do
   begin
-    SDL_DestroyTexture(texture);
-    FontError('Gagal menggambar teks');
+    glyphIndex := Pos(UpCase(txt[i]), FONT_BITMAP_CHARS) - 1;
+    if glyphIndex < 0 then
+      Continue;
+
+    for row := 0 to 6 do
+      for column := 0 to 4 do
+        if (FONT_BITMAP[glyphIndex, row] and (1 shl (4 - column))) <> 0 then
+        begin
+          pixelRect.x := posX + ((i - 1) * 6 + column) * pixelSize;
+          pixelRect.y := posY + row * pixelSize;
+          pixelRect.w := pixelSize;
+          pixelRect.h := pixelSize;
+          if not SDL_RenderFillRect(renderer, @pixelRect) then
+            FontError('Gagal menggambar teks');
+        end;
   end;
-  SDL_DestroyTexture(texture);
 end;
 
 procedure DrawTextCentered(renderer: PSDL_Renderer; const txt: String; centerX, posY, pixelSize: Integer);
