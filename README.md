@@ -62,7 +62,7 @@ math_worm/
 | **`UTypes.pas`** | **Data / Types** | ~70 | Menyimpan konstanta permainan (`LOGICAL_WIDTH/HEIGHT`, `WINDOW_WIDTH/HEIGHT`, `CELL_SIZE`, dsb.), struktur record (`TPoint`, `TWorm`, `TFoodState`, `TFeedback`), dan fungsi `NumberToString`. |
 | **`UMathEngine.pas`** | **Model (Math)** | ~95 | Menghasilkan soal matematika secara acak untuk 4 operasi aritmatika dengan hasil bilangan bulat positif $\le 99$, serta menyusun pilihan angka jawaban yang unik. |
 | **`UGameLogic.pas`** | **Model (Logic)** | ~260 | Mengelola dunia game: penempatan koordinat makanan acak, validasi arah gerakan cacing, mekanisme tembus dinding (*wrap-around*), deteksi tabrak badan sendiri, dan pembaruan skor/nyawa. |
-| **`UGameRenderer.pas`** | **View** | ~490 | Menggambar menu sederhana, header, arena polos dengan border, makanan, cacing, dan layar Game Over. |
+| **`UGameRenderer.pas`** | **View** | ~490 | Menggambar menu sederhana, header, arena polos dengan border, makanan dari tekstur PNG melalui SDL_image, cacing, dan layar Game Over. |
 | **`UFont.pas`** | **View (Font)** | ~160 | Menggambar teks dengan SDL_ttf dan ikon hati menggunakan SDL3. |
 
 ---

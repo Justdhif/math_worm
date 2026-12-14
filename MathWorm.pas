@@ -53,6 +53,7 @@ begin
 
   SDL_SetRenderLogicalPresentation(renderer, LOGICAL_WIDTH, LOGICAL_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX);
 
+  InitFoodTexture(renderer);
   InitGame(game);
 
   running := True;
@@ -121,6 +122,7 @@ begin
     SDL_Delay(1);
   end;
 
+  ShutdownFoodTexture;
   SDL_DestroyRenderer(renderer);
   SDL_DestroyWindow(window);
   ShutdownFont;

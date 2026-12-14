@@ -3,11 +3,38 @@ unit UGameRenderer;
 interface
 
 uses
-  SDL3, UTypes, UFont, UGameLogic;
+  SDL3, SDL3_image, SysUtils, UTypes, UFont, UGameLogic;
 
+procedure InitFoodTexture(renderer: PSDL_Renderer);
+procedure ShutdownFoodTexture;
 procedure RenderGame(renderer: PSDL_Renderer; var g: TGame);
 
 implementation
+
+var
+  foodTexture: PSDL_Texture = nil;
+
+procedure InitFoodTexture(renderer: PSDL_Renderer);
+var
+  foodPath: AnsiString;
+begin
+  foodPath := AnsiString(ExtractFilePath(ParamStr(0)) + 'assets\food.png');
+  foodTexture := IMG_LoadTexture(renderer, PAnsiChar(foodPath));
+  if foodTexture = nil then
+  begin
+    WriteLn('Error: Gagal memuat gambar makanan (', SDL_GetError, ').');
+    Halt(1);
+  end;
+end;
+
+procedure ShutdownFoodTexture;
+begin
+  if foodTexture <> nil then
+  begin
+    SDL_DestroyTexture(foodTexture);
+    foodTexture := nil;
+  end;
+end;
 
 // Menggambar header atas (soal matematika dan nyawa)
 procedure DrawTopBar(renderer: PSDL_Renderer; var g: TGame);
@@ -69,12 +96,12 @@ begin
     foodRect.w := CELL_SIZE;
     foodRect.h := CELL_SIZE;
 
-    // Kotak makanan
-    SDL_SetRenderDrawColor(renderer, 245, 166, 35, 255);
-    SDL_RenderFillRect(renderer, @foodRect);
-
-    SDL_SetRenderDrawColor(renderer, 255, 215, 120, 255);
-    SDL_RenderRect(renderer, @foodRect);
+    // Gambar makanan
+    if not SDL_RenderTexture(renderer, foodTexture, nil, @foodRect) then
+    begin
+      WriteLn('Error: Gagal menggambar makanan (', SDL_GetError, ').');
+      Halt(1);
+    end;
 
     // Angka di tengah kotak
     numStr := NumberToString(g.question.choices[k]);
