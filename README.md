@@ -45,7 +45,7 @@ math_worm/
 ├── UMathEngine.pas       # Model (Math): Generator 4 operasi hitung & pilihan angka unik
 ├── UGameLogic.pas        # Model (Game): Logika ular, wrap-around dinding, tabrakan, skor/nyawa
 ├── UGameRenderer.pas     # View (Render): Penggambaran header, arena, ular, & Game Over
-├── UFont.pas             # View (Font)  : Font bitmap 5x7 dan ikon hati
+├── UFont.pas             # View (Font)  : Font SDL_ttf dan ikon hati
 │
 ├── .gitignore            # Konfigurasi file yang diabaikan oleh Git (*.exe, *.o, *.ppu)
 ├── SDL3.dll              # Dynamic Link Library SDL3 untuk Windows
@@ -63,7 +63,7 @@ math_worm/
 | **`UMathEngine.pas`** | **Model (Math)** | ~95 | Menghasilkan soal matematika secara acak untuk 4 operasi aritmatika dengan hasil bilangan bulat positif $\le 99$, serta menyusun pilihan angka jawaban yang unik. |
 | **`UGameLogic.pas`** | **Model (Logic)** | ~260 | Mengelola dunia game: penempatan koordinat makanan acak, validasi arah gerakan cacing, mekanisme tembus dinding (*wrap-around*), deteksi tabrak badan sendiri, dan pembaruan skor/nyawa. |
 | **`UGameRenderer.pas`** | **View** | ~490 | Menggambar menu sederhana, header, arena polos dengan border, makanan, cacing, dan layar Game Over. |
-| **`UFont.pas`** | **View (Font)** | ~160 | Menggambar teks dengan font bitmap 5x7 dan ikon hati menggunakan SDL3. |
+| **`UFont.pas`** | **View (Font)** | ~160 | Menggambar teks dengan SDL_ttf dan ikon hati menggunakan SDL3. |
 
 ---
 

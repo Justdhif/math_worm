@@ -24,6 +24,8 @@ begin
     Halt(1);
   end;
 
+  InitFont;
+
   window := SDL_CreateWindow(
     'Math Worm - Game Cacing Edukasi Matematika',
     WINDOW_WIDTH,
@@ -121,5 +123,6 @@ begin
 
   SDL_DestroyRenderer(renderer);
   SDL_DestroyWindow(window);
+  ShutdownFont;
   SDL_Quit;
 end.
