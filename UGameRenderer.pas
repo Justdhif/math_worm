@@ -91,10 +91,10 @@ var
 begin
   for k := 0 to g.question.numChoices - 1 do
   begin
-    foodRect.x := g.foods.pos[k].x;
-    foodRect.y := g.foods.pos[k].y;
-    foodRect.w := CELL_SIZE;
-    foodRect.h := CELL_SIZE;
+    foodRect.x := g.foods.pos[k].x - ((FOOD_SIZE - CELL_SIZE) div 2);
+    foodRect.y := g.foods.pos[k].y - ((FOOD_SIZE - CELL_SIZE) div 2);
+    foodRect.w := FOOD_SIZE;
+    foodRect.h := FOOD_SIZE;
 
     // Gambar makanan
     if not SDL_RenderTexture(renderer, foodTexture, nil, @foodRect) then

@@ -16,6 +16,8 @@ const
 
   // Ukuran per petak grid (24x24 piksel)
   CELL_SIZE       = 24;
+  // Ukuran tampilan gambar makanan (lebih besar dari sel grid)
+  FOOD_SIZE       = 36;
 
   // Aturan cacing
   MAX_WORM_LENGTH = 500;
