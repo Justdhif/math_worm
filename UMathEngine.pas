@@ -77,7 +77,7 @@ begin
         if isUnique then
         begin
           for m := 0 to k - 1 do
-            if q. [m] = fake then isUnique := False;
+            if q.choices[m] = fake then isUnique := False;
         end;
       until isUnique;
 
