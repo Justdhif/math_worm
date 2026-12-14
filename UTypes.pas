@@ -6,11 +6,11 @@ uses
   SDL3;
 
 const
-  // Ukuran logika koordinat sistem permainan (resolusi dasar retro)
+  // Ukuran logika koordinat sistem permainan
   LOGICAL_WIDTH   = 800;
   LOGICAL_HEIGHT  = 600;
 
-  // Ukuran default jendela aplikasi (lebih besar & pas di monitor modern, mendukung resize)
+  // Ukuran default jendela aplikasi
   WINDOW_WIDTH    = 1024;
   WINDOW_HEIGHT   = 768;
 
