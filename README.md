@@ -1,237 +1,141 @@
-# Math Worm - Game Cacing Edukasi Matematika 🐛➕➖✖️➗
+# 🐛 Math Worm
 
-[![Language](https://img.shields.io/badge/Language-Free%20Pascal-blue.svg)](https://www.freepascal.org/)
-[![Library](https://img.shields.io/badge/Library-SDL3-red.svg)](https://www.libsdl.org/)
-[![Architecture](https://img.shields.io/badge/Architecture-Modular%20MVC-success.svg)](#-2-struktur-proyek--arsitektur-modular)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20(32--bit%20%2F%2064--bit)-lightgrey.svg)](#-5-cara-kompilasi-dan-menjalankan)
+## 1. Project Header
 
-> **Tugas Akhir Mata Kuliah Pemrograman Dasar**  
-> Repositori GitHub: [https://github.com/Justdhif/math_worm](https://github.com/Justdhif/math_worm)
+**Game ular edukasi matematika** — jawab soal, arahkan cacing ke pilihan yang benar, dan kumpulkan skor.
 
----
+[![Free Pascal](https://img.shields.io/badge/Language-Free%20Pascal-blue.svg)](https://www.freepascal.org/)
+[![SDL3](https://img.shields.io/badge/Graphics-SDL3-red.svg)](https://www.libsdl.org/)
+[![Platform](https://img.shields.io/badge/Platform-Windows-lightgrey.svg)](#-8-getting-started)
 
-## 📌 1. Deskripsi Permainan
+> Proyek tugas akhir mata kuliah Pemrograman Dasar
+> Repository: [Justdhif/math_worm](https://github.com/Justdhif/math_worm)
 
-**Math Worm** adalah adaptasi game cacing klasik (*snake game*) yang dikombinasikan dengan sarana edukasi matematika interaktif. Di dalam permainan ini, cacing tidak hanya memakan objek sembarangan, melainkan harus memakan angka yang merupakan **jawaban tepat** dari soal matematika yang ditampilkan di layar bagian atas.
+## 2. Overview
 
-### 🎯 Aturan Permainan:
-* **Soal Matematika**: Ditampilkan di header atas dengan 4 macam operasi aritmatika (Penjumlahan `+`, Pengurangan `-`, Perkalian `X`, Pembagian `:`).
-* **Makanan Berserakan**: Terdapat **tepat 3 pilihan jawaban** berbentuk kotak angka di arena. Salah satunya adalah **jawaban benar**, sedangkan sisanya adalah **jawaban pengecoh unik** yang mendekati nilai asli. Posisi setiap pilihan diacak.
-* **Memakan Jawaban BENAR**:
-  * Skor bertambah **+10**.
-  * Badan cacing bertambah panjang **+1 ruas**.
-  * Muncul notifikasi hijau `BENAR! +10 SKOR` dan soal baru akan langsung diacak kembali.
-* **Memakan Jawaban SALAH**:
-  * Nyawa cacing berkurang **1** (dari modal awal 3 nyawa).
-  * Muncul peringatan merah `SALAH! -1 NYAWA` dan soal diacak ulang.
-* **Layar Menu Utama (Start Menu)**:
-  * Menampilkan judul, petunjuk bermain, serta instruksi keyboard untuk mulai dan keluar.
-* **Kondisi Kalah (Game Over)**:
-  1. **Nyawa Habis (0)**: Pemain salah menjawab soal sebanyak 3 kali.
-  2. **Menabrak Badan Sendiri (*Self-Collision*)**: Kepala cacing berbelok dan menabrak salah satu bagian ruas badannya sendiri.
-* **Layar Game Over**:
-  * Menampilkan alasan kalah, skor, panjang cacing, dan instruksi keyboard untuk mengulang, kembali ke menu, atau keluar.
+Math Worm menggabungkan permainan ular klasik dengan latihan aritmatika. Pemain menggerakkan cacing untuk memakan salah satu dari tiga pilihan jawaban pada arena. Tujuannya adalah memilih jawaban yang benar sambil menghindari badan cacing sendiri.
 
----
+Game ditulis dengan Free Pascal dan SDL3. Program memakai koordinat logika 800 × 600, dengan jendela awal 2048 × 1536 yang dapat diubah ukurannya.
 
-## 📂 2. Struktur Proyek & Arsitektur Modular
+## 3. Features
 
-Kode program dibangun menggunakan pola perancangan **Modular MVC (Model-View-Controller)** agar rapi, terstruktur, dan tidak menumpuk dalam satu file panjang:
+- Soal penjumlahan, pengurangan, perkalian, dan pembagian.
+- Tiga pilihan jawaban dengan posisi yang diacak.
+- Jawaban benar menambah **10 skor** dan satu ruas cacing.
+- Jawaban salah mengurangi satu dari tiga nyawa.
+- Arena dengan mekanik tembus batas (*wrap-around*).
+- Kondisi Game Over saat nyawa habis atau cacing menabrak badannya sendiri.
+- Menu utama, notifikasi jawaban, tampilan skor, dan kontrol keyboard.
+- Tekstur teks digunakan ulang melalui cache terbatas untuk mengurangi alokasi berulang.
+
+### Kontrol
+
+| Tombol | Aksi |
+| --- | --- |
+| W / ↑ | Bergerak ke atas |
+| S / ↓ | Bergerak ke bawah |
+| A / ← | Bergerak ke kiri |
+| D / → | Bergerak ke kanan |
+| Enter | Mulai permainan atau bermain lagi |
+| M | Kembali ke menu dari Game Over |
+| Esc | Keluar |
+
+## 4. Preview
+
+| Menu Utama | Game Mode |
+| --- | --- |
+| <img src="assets/preview/main_menu.png" alt="Menu utama Math Worm" width="100%"> | <img src="assets/preview/game_mode.png" alt="Gameplay Math Worm" width="100%"> |
+
+| Game Over 1 — Menabrak badan sendiri | Game Over 2 — Nyawa habis |
+| --- | --- |
+| <img src="assets/preview/game_over_1.png" alt="Game Over karena menabrak badan sendiri" width="100%"> | <img src="assets/preview/game_over_2.png" alt="Game Over karena nyawa habis" width="100%"> |
+
+## 5. Tech Stack
+
+- **Bahasa:** Free Pascal
+- **Grafis dan input:** SDL3
+- **Memuat gambar:** SDL3_image
+- **Rendering teks:** SDL3_ttf
+- **Platform target:** Windows
+- **Compiler:** Free Pascal Compiler (`fpc`)
+
+File runtime SDL yang disertakan di root proyek:
+
+- `SDL3.dll`
+- `SDL3_image.dll`
+- `SDL3_ttf.dll`
+
+Compiler Free Pascal dan DLL SDL harus menggunakan arsitektur yang cocok. Font memakai `C:\Windows\Fonts\segoeuib.ttf`, dengan `arialbd.ttf` sebagai fallback.
+
+## 6. Architecture
+
+Program utama mengatur siklus event, update, dan render. Logika permainan dan tampilan dipisahkan ke unit masing-masing.
+
+```mermaid
+flowchart TD
+    Player[Pemain] --> Main[MathWorm.pas<br/>Event loop dan koordinasi]
+    Main --> Logic[UGameLogic.pas<br/>Gerakan, skor, nyawa, tabrakan]
+    Logic --> Math[UMathEngine.pas<br/>Soal dan pilihan jawaban]
+    Main --> Renderer[UGameRenderer.pas<br/>Menu dan tampilan game]
+    Renderer --> Font[UFont.pas<br/>Teks dan cache tekstur]
+    Renderer --> Image[SDL3_image<br/>Aset makanan]
+    Logic --> Types[UTypes.pas<br/>Struktur data dan konstanta]
+    Renderer --> Types
+```
+
+## 7. Project Structure
 
 ```text
 math_worm/
-├── MathWorm.pas          # Controller  : Program utama, SDL3 loop, event input, window setup
-├── UTypes.pas            # Data/Struct : Tipe data record (TWorm, TGame, TPoint) & konstanta
-├── UMathEngine.pas       # Model (Math): Generator 4 operasi hitung & pilihan angka unik
-├── UGameLogic.pas        # Model (Game): Logika ular, wrap-around dinding, tabrakan, skor/nyawa
-├── UGameRenderer.pas     # View (Render): Penggambaran header, arena, ular, & Game Over
-├── UFont.pas             # View (Font)  : Font SDL_ttf dan ikon hati
-│
-├── .gitignore            # Konfigurasi file yang diabaikan oleh Git (*.exe, *.o, *.ppu)
-├── SDL3.dll              # Dynamic Link Library SDL3 untuk Windows
-├── lib/                  # Binding Unit SDL3 untuk Free Pascal (SDL3-for-Pascal)
+├── MathWorm.pas          # Program utama, inisialisasi SDL3, event loop
+├── UTypes.pas            # Tipe data permainan dan konstanta
+├── UMathEngine.pas       # Generator soal dan pilihan jawaban
+├── UGameLogic.pas        # Gerakan cacing, skor, nyawa, dan kondisi game
+├── UGameRenderer.pas     # Menggambar menu, arena, cacing, dan HUD
+├── UFont.pas             # Font, cache tekstur teks, dan ikon hati
+├── assets/
+│   ├── food.png          # Tekstur makanan
+│   └── preview/
+│       ├── main_menu.png # Screenshot layar menu utama
+│       ├── game_mode.png # Screenshot gameplay
+│       ├── game_over_1.png # Game Over karena menabrak badan sendiri
+│       └── game_over_2.png # Game Over karena nyawa habis
+├── lib/
 │   └── SDL3-for-Pascal/
-└── README.md             # Dokumentasi Lengkap Proyek
+│       ├── units/        # Binding SDL3 untuk Free Pascal
+│       ├── examples/
+│       └── tests/
+├── SDL3.dll
+├── SDL3_image.dll
+├── SDL3_ttf.dll
+├── MathWorm.exe          # Binary Windows yang disertakan
+├── *.o, *.ppu            # Artefak hasil kompilasi Free Pascal
+└── README.md
 ```
 
-### Rincian Modul Program:
+## 8. Getting Started
 
-| Nama File | Peran | Baris Kode | Deskripsi Singkat |
-| :--- | :---: | :---: | :--- |
-| **`MathWorm.pas`** | **Controller** | ~140 | Mengatur siklus hidup game: inisialisasi SDL3, jendela aplikasi (*window* resizable 1024x768), presentasi resolusi logika, *event loop*, serta koordinasi logika dan rendering. |
-| **`UTypes.pas`** | **Data / Types** | ~70 | Menyimpan konstanta permainan (`LOGICAL_WIDTH/HEIGHT`, `WINDOW_WIDTH/HEIGHT`, `CELL_SIZE`, dsb.), struktur record (`TPoint`, `TWorm`, `TFoodState`, `TFeedback`), dan fungsi `NumberToString`. |
-| **`UMathEngine.pas`** | **Model (Math)** | ~95 | Menghasilkan soal matematika secara acak untuk 4 operasi aritmatika dengan hasil bilangan bulat positif $\le 99$, serta menyusun pilihan angka jawaban yang unik. |
-| **`UGameLogic.pas`** | **Model (Logic)** | ~260 | Mengelola dunia game: penempatan koordinat makanan acak, validasi arah gerakan cacing, mekanisme tembus dinding (*wrap-around*), deteksi tabrak badan sendiri, dan pembaruan skor/nyawa. |
-| **`UGameRenderer.pas`** | **View** | ~490 | Menggambar menu sederhana, header, arena polos dengan border, makanan dari tekstur PNG melalui SDL_image, cacing, dan layar Game Over. |
-| **`UFont.pas`** | **View (Font)** | ~160 | Menggambar teks dengan SDL_ttf dan ikon hati menggunakan SDL3. |
+### Persyaratan
 
----
+- Windows
+- Free Pascal Compiler
+- File DLL SDL3 yang sesuai dengan arsitektur compiler
+- Folder `assets` berada di sebelah executable agar `assets\food.png` dapat dimuat
 
-## 🎮 3. Kontrol Permainan
+### Kompilasi
 
-Permainan mendukung tombol panah maupun tombol standar gamer (WASD):
-
-| Tombol Keyboard | Aksi |
-| :--- | :--- |
-| **W** atau **Panah Atas ($\uparrow$)** | Belok ke Atas |
-| **S** atau **Panah Bawah ($\downarrow$)** | Belok ke Bawah |
-| **A** atau **Panah Kiri ($\leftarrow$)** | Belok ke Kiri |
-| **D** atau **Panah Kanan ($\rightarrow$)** | Belok ke Kanan |
-| **ENTER** | Mulai permainan / Main lagi saat Game Over |
-| **M** | Kembali ke Menu Utama dari Game Over |
-| **ESC** | Keluar dari game |
-
----
-
-## 🛠️ 4. Tutorial Implementasi SDL3 pada Pascal
-
-**SDL3 (Simple DirectMedia Layer 3)** adalah versi generasi terbaru dari pustaka SDL yang dirancang lebih modern, efisien, dengan dukungan floating-point rendering (`TSDL_FRect`), API yang disederhanakan, dan performa tinggi.
-
-Proyek ini memanfaatkan binding resmi **SDL3-for-Pascal** (`lib/SDL3-for-Pascal/units`) dan library biner **`SDL3.dll`**.
-
-Berikut adalah tahapan inti arsitektur implementasi SDL3 pada game ini:
-
-### A. Memuat Unit SDL3
-Cukup sertakan unit `SDL3` pada klausa `uses`:
-```pascal
-program MathWorm;
-uses
-  SDL3, ...;
-```
-Compiler Free Pascal (`fpc`) diarahkan untuk membaca folder unit SDL3 melalui opsi `-Fu"lib/SDL3-for-Pascal/units"`.
-
----
-
-### B. Inisialisasi Subsistem Video
-Pada SDL3, `SDL_Init` mengembalikan nilai bertipe `Boolean` (`True` jika berhasil):
-```pascal
-if not SDL_Init(SDL_INIT_VIDEO) then
-begin
-  WriteLn('Error: Gagal menginisialisasi subsistem video SDL3.');
-  Halt(1);
-end;
-```
-
----
-
-### C. Membuat Jendela Aplikasi (*Window Resizable*) & Presentasi Logika
-Pada SDL3, `SDL_CreateWindow` disederhanakan menjadi 4 parameter. Jendela dibuat dengan ukuran lebih lega (**1024x768**) dan flag `SDL_WINDOW_RESIZABLE` agar pemain dapat mengubah ukuran jendela maupun memaksimalkan layar (*maximize*).
-
-Agar seluruh koordinat gambar permainan (800x600) tetap konsisten dan tidak terdistorsi di berbagai resolusi layar, digunakan fitur bawaan SDL3 `SDL_SetRenderLogicalPresentation`:
-```pascal
-// 1. Buat jendela 1024x768 yang dapat di-resize
-window := SDL_CreateWindow(
-  'Math Worm - Game Cacing Edukasi Matematika',
-  1024,
-  768,
-  SDL_WINDOW_RESIZABLE
-);
-
-// 2. Tempatkan jendela di tengah layar
-SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
-
-// 3. Buat renderer hardware-accelerated
-renderer := SDL_CreateRenderer(window, nil);
-
-// 4. Kunci rasio resolusi logika ke 800x600 dengan letterboxing otomatis yang tajam
-SDL_SetRenderLogicalPresentation(renderer, 800, 600, SDL_LOGICAL_PRESENTATION_LETTERBOX);
-```
-
----
-
-### D. Pola Siklus Game (*Game Loop*)
-Game loop memproses event, update pergerakan berbasis waktu (`SDL_GetTicks` 64-bit), dan render:
-```pascal
-while running do
-begin
-  { 1. Tangani Event Input (SDL_PollEvent mengembalikan Boolean pada SDL3) }
-  while SDL_PollEvent(@event) do
-  begin
-    if event.type_ = SDL_EVENT_QUIT then
-      running := False;
-
-    if event.type_ = SDL_EVENT_KEY_DOWN then
-    begin
-      case event.key.key of
-        SDLK_ESCAPE: running := False;
-        SDLK_UP, SDLK_w: ChangeDirection(game, 0, -CELL_SIZE);
-        { ... tombol lainnya ... }
-      end;
-    end;
-  end;
-
-  { 2. Update Logika Permainan berbasis Waktu Riil (Tick Rate: 150 ms) }
-  currentTime := SDL_GetTicks;
-  if (game.state = STATE_PLAYING) and (currentTime - lastMove >= 150) then
-  begin
-    lastMove := currentTime;
-    UpdateGameStep(game);
-  end;
-
-  { 3. Render Grafis ke Layar }
-  RenderGame(renderer, game);
-
-  SDL_Delay(1);
-end;
-```
-
----
-
-### E. Teknik Menggambar Primitif (*Subpixel Float Precision*)
-SDL3 menggunakan struktur koordinat floating point `TSDL_FRect` untuk rendering yang presisi:
-1. **Bersihkan Layar**:
-   ```pascal
-   SDL_SetRenderDrawColor(renderer, 15, 20, 30, 255);
-   SDL_RenderClear(renderer);
-   ```
-2. **Gambar Objek (Segi Empat / FRect)**:
-   ```pascal
-   rect.x := 100; rect.y := 100; rect.w := 24; rect.h := 24;
-   SDL_SetRenderDrawColor(renderer, 46, 204, 113, 255);
-   SDL_RenderFillRect(renderer, @rect); { Kotak padat }
-   SDL_RenderRect(renderer, @rect);     { Garis tepi kotak }
-   ```
-3. **Tampilkan ke Monitor**:
-   ```pascal
-   SDL_RenderPresent(renderer);
-   ```
-
----
-
-### F. Pembersihan Memori (*Clean Up*)
-Ketika game ditutup, seluruh alokasi memori dilepaskan kembali ke sistem operasi:
-```pascal
-SDL_DestroyRenderer(renderer);
-SDL_DestroyWindow(window);
-SDL_Quit;
-```
-
----
-
-## ⚙️ 5. Cara Kompilasi dan Menjalankan
-
-### Persyaratan Sistem:
-* **Sistem Operasi**: Windows 7 / 8 / 10 / 11
-* **Compiler**: Free Pascal Compiler (`fpc`) versi 3.0+
-* **File Pendukung**: `SDL3.dll` (disediakan di repositori)
-
-### Langkah Kloning & Kompilasi:
+Buka PowerShell di folder proyek, lalu jalankan:
 
 ```powershell
-# 1. Clone repositori dari GitHub
-git clone https://github.com/Justdhif/math_worm.git
-cd math_worm
+fpc -Fu"lib\SDL3-for-Pascal\units" MathWorm.pas
+```
 
-# 2. Kompilasi program menggunakan Free Pascal & unit SDL3
-fpc -Fu"lib/SDL3-for-Pascal/units" MathWorm.pas
+Kompiler akan menghasilkan `MathWorm.exe` di folder proyek.
 
-# 3. Jalankan game
+### Menjalankan
+
+```powershell
 .\MathWorm.exe
 ```
 
----
-
-## 👨‍💻 Pengembang
-* **Proyek**: Tugas Akhir Pemrograman Dasar
-* **Topik**: Game Edukasi Interaktif Berbasis Algoritma & Grafis 2D SDL3
-* **Tahun**: 2026
+Atau jalankan `MathWorm.exe` yang sudah tersedia di folder proyek.
