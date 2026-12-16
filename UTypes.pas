@@ -11,8 +11,8 @@ const
   LOGICAL_HEIGHT  = 600;
 
   // Ukuran default jendela aplikasi
-  WINDOW_WIDTH    = 1024;
-  WINDOW_HEIGHT   = 768;
+  WINDOW_WIDTH    = 2048;
+  WINDOW_HEIGHT   = 1536;
 
   // Ukuran per petak grid (24x24 piksel)
   CELL_SIZE       = 24;
@@ -74,6 +74,7 @@ type
     worm: TWorm;
     foods: TFoodState;
     question: TMathQuestion;
+    score: Integer;
     lives: Integer;
     state: Integer;
     gameOverReason: String;

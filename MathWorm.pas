@@ -14,6 +14,8 @@ var
   game: TGame;
   running: Boolean;
   lastMove, currentTime: UInt64;
+  frameStart, frameElapsed: UInt64;
+  frameDelay: UInt32;
 
 begin
   Randomize;
@@ -51,6 +53,9 @@ begin
     Halt(1);
   end;
 
+  if not SDL_SetRenderVSync(renderer, 1) then
+    WriteLn('Peringatan: VSync tidak tersedia (', SDL_GetError, '); pembatas FPS tetap digunakan.');
+
   SDL_SetRenderLogicalPresentation(renderer, LOGICAL_WIDTH, LOGICAL_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX);
 
   InitFoodTexture(renderer);
@@ -62,10 +67,24 @@ begin
   { Siklus utama game: Penanganan Event -> Update Logika -> Render Grafis }
   while running do
   begin
+    frameStart := SDL_GetTicks;
     while SDL_PollEvent(@event) do
     begin
       if event.type_ = SDL_EVENT_QUIT then
         running := False;
+
+      if event.type_ = SDL_EVENT_RENDER_DEVICE_RESET then
+      begin
+        ResetTextTextureCache;
+        ShutdownFoodTexture;
+        InitFoodTexture(renderer);
+      end;
+
+      if event.type_ = SDL_EVENT_RENDER_DEVICE_LOST then
+      begin
+        WriteLn('Error: Perangkat render GPU hilang (', SDL_GetError, ').');
+        running := False;
+      end;
 
       if event.type_ = SDL_EVENT_KEY_DOWN then
       begin
@@ -111,6 +130,9 @@ begin
       end;
     end;
 
+    if not running then
+      Break;
+
     currentTime := SDL_GetTicks;
     if (game.state = STATE_PLAYING) and (currentTime - lastMove >= 150) then
     begin
@@ -119,12 +141,18 @@ begin
     end;
 
     RenderGame(renderer, game);
-    SDL_Delay(1);
+    currentTime := SDL_GetTicks;
+    frameElapsed := currentTime - frameStart;
+    if frameElapsed < 16 then
+    begin
+      frameDelay := UInt32(16 - frameElapsed);
+      SDL_Delay(frameDelay);
+    end;
   end;
 
   ShutdownFoodTexture;
+  ShutdownFont;
   SDL_DestroyRenderer(renderer);
   SDL_DestroyWindow(window);
-  ShutdownFont;
   SDL_Quit;
 end.

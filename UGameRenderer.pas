@@ -42,6 +42,9 @@ var
   i, hx: Integer;
   questionStr: String;
 begin
+  SDL_SetRenderDrawColor(renderer, 255, 215, 50, 255);
+  DrawText(renderer, 'SKOR: ' + NumberToString(g.score), 45, 28, 2);
+
   // Soal matematika
   questionStr := 'SOAL: ' + NumberToString(g.question.op1) + ' ' +
                  g.question.opChar + ' ' +
@@ -241,7 +244,9 @@ begin
 
   SDL_SetRenderDrawColor(renderer, 180, 195, 215, 255);
   SDL_SetRenderDrawColor(renderer, 255, 215, 50, 255);
-  DrawTextCentered(renderer, 'PANJANG ULAR: ' + NumberToString(g.worm.length), 400, 280, 2);
+  DrawTextCentered(renderer, 'SKOR: ' + NumberToString(g.score), 400, 280, 2);
+  SDL_SetRenderDrawColor(renderer, 180, 195, 215, 255);
+  DrawTextCentered(renderer, 'PANJANG ULAR: ' + NumberToString(g.worm.length), 400, 315, 2);
   SDL_SetRenderDrawColor(renderer, 120, 255, 180, 255);
   DrawTextCentered(renderer, 'ENTER : MAIN LAGI', 400, 380, 2);
   SDL_SetRenderDrawColor(renderer, 140, 155, 175, 255);

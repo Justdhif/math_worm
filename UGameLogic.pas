@@ -89,6 +89,7 @@ begin
   g.worm.nextDX := g.worm.dx;
   g.worm.nextDY := g.worm.dy;
 
+  g.score := 0;
   g.lives := MAX_LIVES;
   g.state := STATE_PLAYING;
   g.gameOverReason := '';
@@ -107,6 +108,7 @@ begin
   g.area.w := 720;
   g.area.h := 480;
 
+  g.score := 0;
   g.state := STATE_MENU;
   g.lives := MAX_LIVES;
   g.gameOverReason := '';
@@ -194,6 +196,8 @@ begin
   begin
     if eatenIdx = g.question.correctChoiceIndex then
     begin
+      Inc(g.score, 10);
+
       // Jawaban benar: tambah panjang ular
       if g.worm.length < MAX_WORM_LENGTH then
       begin
@@ -201,7 +205,7 @@ begin
         Inc(g.worm.length);
       end;
 
-      g.feedback.text := 'BENAR! ULAR BERTAMBAH PANJANG';
+      g.feedback.text := 'BENAR! +10 SKOR';
       g.feedback.r := 70;
       g.feedback.g := 240;
       g.feedback.b := 120;
